@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>محاكي رحلات الأعضاء وسياسات العمل — مجتمع البيانات العربي</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            adh: {
+              dark: '#062e29',
+              deep: '#0b3d37',
+              teal: '#0f6e66',
+              mint: '#4fd1c5',
+              light: '#e6f5f3',
+              surface: '#f4f8f7',
+              ink: '#0d2623'
+            }
+          },
+          fontFamily: {
+            sans: ['"IBM Plex Sans Arabic"', '"Segoe UI"', 'Tahoma', 'Arial', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      background-color: #f4f8f7;
+      color: #0d2623;
+      scroll-behavior: smooth;
+    }
+    .step-node {
+      transition: all 0.25s ease;
+    }
+    .step-node:hover {
+      transform: translateY(-2px);
+    }
+    .pulse-ring {
+      box-shadow: 0 0 0 4px rgba(79, 209, 197, 0.35);
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    input[type="range"] {
+      accent-color: #0f6e66;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-l from-adh-dark via-adh-deep to-adh-teal text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-adh-mint/20 border border-adh-mint/40 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-adh-mint" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight">محاكي رحلات الأعضاء وسياسات العمل</h1>
+            <p class="text-xs sm:text-sm text-emerald-100/85">مجتمع البيانات العربي (Arab Data Hub) — مبني على الوثيقة الرسمية (29 صفحة)</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="px-2.5 py-1 rounded-full bg-white/10 border border-white/15">10 مسارات وسياسات</span>
+          <span class="px-2.5 py-1 rounded-full bg-red-500/20 border border-red-300/30 text-red-100">6 ثغرات حرجة</span>
+          <span class="px-2.5 py-1 rounded-full bg-adh-mint/20 border border-adh-mint/30 text-teal-100">18 حالة حدية</span>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="أقسام المحاكي">
+        <button data-tab="simulator" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-adh-mint text-adh-dark shadow-sm" role="tab" aria-selected="true">
+          محاكي المسارات التفاعلي
+        </button>
+        <button data-tab="timeline" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white/10 text-white hover:bg-white/20" role="tab" aria-selected="false">
+          حاسبة تعارض المدد
+        </button>
+        <button data-tab="edgecases" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white/10 text-white hover:bg-white/20" role="tab" aria-selected="false">
+          مختبر الحالات الحدية (18)
+        </button>
+        <button data-tab="audit" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white/10 text-white hover:bg-white/20" role="tab" aria-selected="false">
+          سجل الثغرات والأخطاء
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- TAB 1: SIMULATOR -->
+    <section id="tab-simulator" class="tab-panel fade-in space-y-6">
+      <!-- Flow selector + Controls -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div class="flex-1">
+            <label for="flowSelect" class="block text-xs font-bold text-adh-teal mb-1.5">اختر رحلة العضو أو سياسة العمل للمحاكاة:</label>
+            <select id="flowSelect" class="w-full rounded-xl border border-slate-300 bg-adh-surface px-3.5 py-2.5 text-sm font-semibold text-adh-ink focus:outline-none focus:ring-2 focus:ring-adh-teal"></select>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnPrev" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition">
+              → السابق
+            </button>
+            <button id="btnNext" class="px-4 py-2.5 rounded-xl bg-adh-teal hover:bg-adh-deep text-white text-sm font-semibold shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition">
+              الخطوة التالية ←
+            </button>
+            <button id="btnPlay" class="px-3.5 py-2.5 rounded-xl bg-adh-light hover:bg-teal-100 text-adh-dark border border-teal-200 text-sm font-semibold transition">
+              ▶ تشغيل تلقائي
+            </button>
+            <button id="btnReset" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 text-sm font-semibold transition">
+              إعادة
+            </button>
+          </div>
+        </div>
+
+        <!-- Flow Meta Summary -->
+        <div id="flowMeta" class="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600"></div>
+      </div>
+
+      <!-- Visual Interactive Node Pipeline -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-adh-dark">مخطط تدفق المسار التفاعلي (انقر على أي خطوة للانتقال إليها)</h2>
+          <span id="progressText" class="text-xs font-bold text-adh-teal bg-adh-light px-2.5 py-1 rounded-full"></span>
+        </div>
+        <div id="pipelineContainer" class="flex flex-wrap items-stretch gap-2.5 pb-1"></div>
+        <!-- Branch Toggle if applicable -->
+        <div id="branchBar" class="hidden mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs"></div>
+      </div>
+
+      <!-- Active Step Detail + Event Log -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Step Inspector -->
+        <div id="stepInspector" class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6"></div>
+
+        <!-- Event Log -->
+        <div class="bg-adh-dark text-white rounded-2xl shadow-sm p-5 flex flex-col max-h-[500px]">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-adh-mint">سجل المحاكاة الحي</h3>
+            <span id="logCount" class="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-emerald-100">0 أحداث</span>
+          </div>
+          <div id="eventLog" class="flex-1 overflow-y-auto space-y-2.5 pl-1 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TIMELINE CALCULATOR -->
+    <section id="tab-timeline" class="tab-panel hidden fade-in space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Controls -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-5">
+          <div>
+            <h2 class="text-base font-bold text-adh-dark">حاسبة تعارض «مدة الإشعار» مع «التسليم والتسلم»</h2>
+            <p class="text-xs text-slate-500 mt-1">قارن مدد الإشعار (ص 17) مع المدد الفعلية لمراحل الإحالة والتسليم (ص 18، ص 24).</p>
+          </div>
+
+          <!-- Role selection -->
+          <div>
+            <label class="block text-xs font-bold text-adh-teal mb-2">فئة العضو المغادر (ص 17):</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button data-role="volunteer" class="role-btn px-2 py-2.5 rounded-xl border text-xs font-bold transition bg-adh-teal text-white border-adh-teal">
+                متطوع<br /><span class="font-normal opacity-90">3 أيام</span>
+              </button>
+              <button data-role="executive" class="role-btn px-2 py-2.5 rounded-xl border text-xs font-bold transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">
+                عضو تنفيذي<br /><span class="font-normal opacity-90">7 أيام</span>
+              </button>
+              <button data-role="manager" class="role-btn px-2 py-2.5 rounded-xl border text-xs font-bold transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">
+                مدير / نائب<br /><span class="font-normal opacity-90">14 يوماً</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Execution Mode -->
+          <div>
+            <label class="block text-xs font-bold text-adh-teal mb-2">طريقة تنفيذ الإحالة (ص 18) والإخطار (ص 24):</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button data-mode="parallel" class="mode-btn px-3 py-2 rounded-xl border text-xs font-semibold transition bg-adh-light text-adh-dark border-adh-teal">
+                بالتوازي (يومين فقط)
+              </button>
+              <button data-mode="sequential" class="mode-btn px-3 py-2 rounded-xl border text-xs font-semibold transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">
+                بالتوالي (4 أيام)
+              </button>
+            </div>
+          </div>
+
+          <!-- Sliders -->
+          <div class="space-y-4">
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>02. إعداد ملف التسليم (الوثيقة: 3–7 أيام)</span>
+                <span id="valPrep" class="text-adh-teal font-bold">5 أيام</span>
+              </div>
+              <input id="rangePrep" type="range" min="3" max="7" value="5" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>03. مراجعة مدير الإدارة (الوثيقة: يومان)</span>
+                <span id="valReview" class="text-adh-teal font-bold">2 يوم</span>
+              </div>
+              <input id="rangeReview" type="range" min="1" max="5" value="2" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>06. المتابعة بعد التوقيع (الوثيقة: 7–14 يوماً)</span>
+                <span id="valFollow" class="text-adh-teal font-bold">7 أيام</span>
+              </div>
+              <input id="rangeFollow" type="range" min="7" max="14" value="7" class="w-full" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual Comparison Output -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 flex flex-col justify-between gap-5">
+          <div id="timelineVerdict" class="rounded-2xl p-4 border"></div>
+
+          <div class="space-y-5">
+            <!-- Notice Bar -->
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1.5">
+                <span class="text-slate-700">مدة الإشعار المحددة في السياسة (ص 17)</span>
+                <span id="lblNoticeDays" class="text-adh-dark">3 أيام</span>
+              </div>
+              <div class="w-full h-9 bg-slate-100 rounded-xl overflow-hidden flex items-center">
+                <div id="barNotice" class="h-full bg-adh-dark text-white text-xs font-bold flex items-center justify-center transition-all duration-300"></div>
+              </div>
+            </div>
+
+            <!-- Handover Breakdown Bar -->
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1.5">
+                <span class="text-slate-700">المدة الفعلية المطلوبة قبل آخر يوم عمل (إحالة + إعداد + مراجعة + توقيع)</span>
+                <span id="lblRequiredDays" class="text-red-600">10 أيام</span>
+              </div>
+              <div id="barBreakdown" class="w-full h-11 bg-slate-100 rounded-xl overflow-hidden flex transition-all duration-300"></div>
+              <div class="mt-2.5 flex flex-wrap gap-3 text-[11px] text-slate-600">
+                <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-sm bg-sky-600"></i> إحالة/إخطار</span>
+                <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-sm bg-teal-600"></i> إعداد الملف</span>
+                <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-sm bg-amber-500"></i> مراجعة</span>
+                <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-sm bg-emerald-600"></i> اجتماع وتوقيع</span>
+              </div>
+            </div>
+
+            <!-- Follow-up warning -->
+            <div class="rounded-xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-900">
+              <div class="font-bold mb-1">تنبيه مرحلة المتابعة بعد التوقيع (ص 24 + ص 19):</div>
+              <p id="followupWarning"></p>
+            </div>
+          </div>
+
+          <div id="timelineKpis" class="grid grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: EDGE CASE LAB -->
+    <section id="tab-edgecases" class="tab-panel hidden fade-in space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-2">
+          <button data-ec-cat="all" class="ec-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-adh-teal text-white">الكل (18)</button>
+          <button data-ec-cat="journeys" class="ec-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">رحلات الأعضاء</button>
+          <button data-ec-cat="departure" class="ec-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">المغادرة والانقطاع</button>
+          <button data-ec-cat="handover" class="ec-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">التسليم والصلاحيات</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="ecSeverity" class="rounded-lg border border-slate-300 bg-adh-surface px-3 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-adh-teal">
+            <option value="all">جميع مستويات الخطورة</option>
+            <option value="حرج">حرج فقط</option>
+            <option value="متوسط">متوسط فقط</option>
+            <option value="منخفض">منخفض فقط</option>
+          </select>
+          <input id="ecSearch" type="text" placeholder="ابحث في الحالات الحدية..." class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs w-48 focus:outline-none focus:ring-2 focus:ring-adh-teal" />
+        </div>
+      </div>
+
+      <div id="edgeCaseList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- TAB 4: GAPS & TYPOS AUDIT -->
+    <section id="tab-audit" class="tab-panel hidden fade-in space-y-6">
+      <div id="auditSummary" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+      <div id="auditSections" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 text-center text-xs text-slate-500">
+      محاكاة تفاعلية مبنية حصرياً على وثيقة «إدارة العضوية - سياسة العمل» لمجتمع البيانات العربي (Arab Data Hub) — ما لم يُذكر نصاً في الوثيقة موثّق كـ «غير مذكور في الوثيقة».
+    </div>
+  </footer>
+
+  <script>
+    // ===================== DATA =====================
+    const FLOWS = [
+      {
+        id: 'beneficiary',
+        title: 'رحلة العضو المستفيد',
+        category: 'رحلة عضو',
+        pages: 'ص 3، ص 10، ص 14',
+        note: 'الرحلة الأبسط والأكثر اكتمالاً شكلياً، لكنها تفتقر لمدد SLA ولحالة غياب فرع الدولة.',
+        steps: [
+          { num: '01', title: 'التقديم عبر المنصة', actor: 'العضو المستفيد + تقنية المعلومات', sla: 'غير مذكورة', status: 'جديد ← قيد التسجيل', input: 'بيانات المتقدم', action: 'تقديم طلب العضوية عبر منصة مجتمع البيانات العربي.', output: 'طلب تسجيل محفوظ', kind: 'ok', alert: null },
+          { num: '02', title: 'إصدار رقم العضوية', actor: 'إدارة العضوية', sla: 'غير مذكورة', status: 'قيد التسجيل ← مسجّل برقم عضوية', input: 'بيانات الطلب', action: 'حفظ بيانات العضو وإصدار رقم عضوية رسمي له.', output: 'رقم عضوية + سجل في لوحة الإدارة', kind: 'ok', alert: 'لم تُحدّد مدة زمنية مستهدفة (SLA) لإصدار الرقم.' },
+          { num: '03', title: 'التزويد برابط فرع الدولة', actor: 'إدارة العضوية + إدارة المجتمع الدولي', sla: 'غير مذكورة', status: 'مسجّل ← مربوط بفرع الدولة', input: 'دولة الإقامة + رقم العضوية', action: 'تزويد العضو برابط مجموعة فرع المجتمع التابع لدولته التي يقيم فيها.', output: 'رابط مجموعة الفرع', kind: 'warn', alert: 'فجوة: ماذا لو كان العضو يقيم في دولة لا يوجد لها فرع مجتمع دولي؟ [غير مذكور في الوثيقة]' },
+          { num: '04', title: 'الانضمام والاستفادة', actor: 'العضو المستفيد', sla: 'فوري / حسب العضو', status: 'مربوط ← مستفيد نشط', input: 'رابط المجموعة', action: 'الانضمام لمجموعة الفرع والاستفادة من أنشطة المجتمع ومحتواه المعرفي والتدريبي.', output: 'عضو مستفيد نشط', kind: 'ok', alert: null }
+        ]
+      },
+      {
+        id: 'volunteer',
+        title: 'رحلة العضو الإداري (المتطوع)',
+        category: 'رحلة عضو',
+        pages: 'ص 3، ص 11، ص 14',
+        note: 'يوجد تباين بين ص 3 (7 خطوات) وص 11 (5 خطوات فقط تنتهي عند التقديم على الفورم دون التصفية والتسكين).',
+        hasBranch: true,
+        branchLabel: 'محاكاة رفض المتطوع أثناء التصفية (الخطوة 6)',
+        steps: [
+          { num: '01', title: 'التسجيل كمتطوع إداري', actor: 'المتطوع + تقنية المعلومات', sla: 'غير مذكورة', status: 'جديد ← مسجّل مبدئياً', input: 'بيانات الراغب في التطوع', action: 'التسجيل عبر المنصة وحفظ البيانات في قاعدة المتطوعين.', output: 'سجل متطوع مبدئي', kind: 'ok', alert: null },
+          { num: '02', title: 'استخراج رقم العضوية', actor: 'إدارة العضوية', sla: 'غير مذكورة', status: 'مسجّل مبدئياً ← متطوع برقم عضوية', input: 'سجل المتطوع', action: 'إصدار رقم عضوية للراغب في التطوع.', output: 'رقم عضوية', kind: 'ok', alert: null },
+          { num: '03', title: 'الربط بالمجموعات', actor: 'إدارة العضوية + المجتمع الدولي + التنفيذية', sla: 'غير مذكورة', status: 'متطوع ← عضو في مجتمع الإدارة', input: 'دولة العضو + رقم العضوية', action: 'التزويد برابط فرع الدولة + رابط مجموعة أعضاء الإدارة.', output: 'انضمام للمجموعتين', kind: 'ok', alert: null },
+          { num: '04', title: 'الإعلان الشهري عن الفرص', actor: 'الإدارة التنفيذية → إدارة العضوية', sla: 'يوم 15 من كل شهر', status: 'متاح للتقديم', input: 'احتياجات المكاتب (ص 3 فقط)', action: 'الإعلان عن الفرص والاحتياجات بالبريد والإشعارات وصفحات المجتمع ومجموعة الإدارة.', output: 'إعلان فرص متاحة', kind: 'ok', alert: null },
+          { num: '05', title: 'التقديم عبر فورم', actor: 'المتطوع', sla: 'غير مذكورة', status: 'متاح ← متقدّم على فرصة', input: 'رغبة العضو + بيانات الفورم', action: 'التقديم على إحدى الفرص المعلنة ثم تواصل إدارة العضوية معه.', output: 'طلب تقديم على فرصة', kind: 'warn', alert: 'تنتهي رحلة ص 11 عند هذه الخطوة، بينما تضيف ص 3 خطوتي التصفية والتسكين (06 و07).' },
+          { num: '06', title: 'التصفية ومراجعة البيانات', actor: 'مكتب العضوية', sla: 'غير مذكورة', status: 'متقدّم ← قيد التصفية', input: 'قائمة المتقدمين', action: 'مراجعة بيانات المتطوعين لاختيار الأنسب للفرصة (واردة في ص 3 فقط).', output: 'قائمة المرشحين الأنسب', kind: 'warn', alert: 'لا توجد معايير تصفية موثّقة، ولا مسار واضح للعضو غير المقبول [غير مذكور في الوثيقة].', branchAlt: { title: 'مسار الرفض [غير مذكور في الوثيقة]', desc: 'الوثيقة لا توضح هل يُشعَر المتطوع بالرفض أو يُحفظ في قائمة انتظار، مما قد يؤدي لتسرّبه من المجتمع.' } },
+          { num: '07', title: 'التسكين في المكتب والمهمة', actor: 'الإدارة التنفيذية', sla: 'غير مذكورة', status: 'مرشح ← متطوع مسكّن', input: 'قائمة المقبولين', action: 'التحويل إلى الإدارة التنفيذية لتسكين المتطوع في المكتب والمهمة (ص 3 فقط).', output: 'متطوع مسكّن ومباشر للمهام', kind: 'ok', alert: null }
+        ]
+      },
+      {
+        id: 'executive',
+        title: 'رحلة العضو التنفيذي',
+        category: 'رحلة عضو',
+        pages: 'ص 3، ص 12، ص 14',
+        note: 'عنوان ص 12 يذكر «8 خطوات في مرحلتين» بينما المخطط يحتوي على 7 خطوات فقط! كما أن مدة الفترة التجريبية غير محددة.',
+        hasBranch: true,
+        branchLabel: 'محاكاة عدم اجتياز الفترة التجريبية (الخطوة 06)',
+        steps: [
+          { num: '01', title: 'التقديم على احتياج معلن', actor: 'المتطوع + إدارة العضوية', sla: 'غير مذكورة', status: 'متطوع ← متقدّم تنفيذي', input: 'إعلان الاحتياج', action: 'يتقدّم المتطوع لإحدى الاحتياجات المعلنة ويحفظ مكتب العضوية بياناته.', output: 'ملف ترشح', kind: 'ok', alert: null },
+          { num: '02', title: 'الفرز واختيار المقبولين', actor: 'الإدارة التنفيذية + المكتب التنفيذي / الفريق المختص', sla: 'غير مذكورة', status: 'متقدّم ← مقبول مبدئياً', input: 'قائمة الراغبين', action: 'عرض القائمة وتحديد المتطوعين المقبولين للفرصة.', output: 'قائمة المقبولين', kind: 'warn', alert: 'تضارب مسميات: سُميت الجهة «الجهة المختصة» (ص 3)، و«المكتب التنفيذي» (ص 12)، و«الفريق المختص» (ص 14).' },
+          { num: '03', title: 'التسكين في المكتب المعيّن', actor: 'الإدارة التنفيذية', sla: 'غير مذكورة', status: 'مقبول مبدئياً ← مسكّن (قبل التجربة)', input: 'معلومات المقبول', action: 'التواصل مع العضو وتسكينه في المكتب المعيّن.', output: 'قرار تسكين مبدئي', kind: 'ok', alert: null },
+          { num: '04', title: 'الاجتماع التعريفي', actor: 'مدير المكتب / الإدارة المعنية', sla: 'غير مذكورة', status: 'مسكّن ← مهيّأ', input: 'هيكل المكتب ومهامه', action: 'اجتماع تعريفي للتعريف بالمكتب ومهامه وتوزيع مهام بسيطة.', output: 'مهام بسيطة مسندة', kind: 'ok', alert: null },
+          { num: '05', title: 'بداية الفترة التجريبية', actor: 'المرشح التنفيذي + المكتب', sla: 'غير مذكورة (!)', status: 'مهيّأ ← تحت التجربة', input: 'المهام المسندة', action: 'ممارسة العمل التنفيذي خلال الفترة التجريبية.', output: 'مخرجات أداء للتقييم', kind: 'gap', alert: 'ثغرة حرجة: لم تُحدّد مدة الفترة التجريبية في أي مكان بالوثيقة (أسبوعان؟ شهر؟ 3 أشهر؟).' },
+          { num: '06', title: 'التقييم الجماعي', actor: 'مدير المكتب + زملاؤه + الإدارة التنفيذية', sla: 'عند انتهاء التجربة', status: 'تحت التجربة ← قيد الاعتماد', input: 'مخرجات التجربة', action: 'تقييم العضو من مدير المكتب وزملائه في المكتب والإدارة التنفيذية.', output: 'نتيجة التقييم', kind: 'warn', alert: 'لا يوجد نموذج تقييم موحّد أو وزن نسبي لآراء المدير مقابل الزملاء [غير مذكور في الوثيقة].', branchAlt: { title: 'مسار عدم الاجتياز [غير مذكور في ص 12]', desc: 'الوثيقة لا توضح إن كان يُعاد كمتطوع، أم يُمدّد له التدريب، أم تُنهى عضويته في المكتب.' } },
+          { num: '07', title: 'الاعتماد النهائي', actor: 'مدير الإدارة → التنفيذية → الأمين العام', sla: 'غير مذكورة', status: 'قيد الاعتماد ← عضو تنفيذي معتمد', input: 'ملف التقييم', action: 'اعتماده من مدير الإدارة المنضم إليها، ثم رفع ملفه عبر الإدارة التنفيذية إلى الأمين العام.', output: 'قرار اعتماد نهائي', kind: 'ok', alert: null },
+          { num: '08*', title: 'المتابعة والتطوير والتدريب (مفقودة في ص 12!)', actor: 'مكتب العضوية + إدارة التطوير والتدريب', sla: 'غير مذكورة', status: 'عضو تنفيذي معتمد ← تطوير مستمر', input: 'نتائج التقييم', action: 'متابعة نتائج التقييم وتحديد نقاط القوة وفرص التحسين والتنسيق للتدريب عند الحاجة (ص 3، ص 5).', output: 'خطة تطوير فردية', kind: 'gap', alert: 'تناقض: عنوان ص 12 يقول «مسار من 8 خطوات» لكن هذه الخطوة سقطت من مخطط ص 12!' }
+        ]
+      },
+      {
+        id: 'honorary',
+        title: 'العضو الفخري (تحليل الفجوات)',
+        category: 'رحلة عضو',
+        pages: 'ص 8، ص 9',
+        note: 'مذكور كأحد أنواع الأعضاء الخمسة فقط دون أي رحلة أو إجراءات معتمدة.',
+        steps: [
+          { num: '01', title: 'معايير الترشيح والاستحقاق', actor: 'غير محدد', sla: 'غير مذكورة', status: 'مرشح فخري', input: 'إسهامات متميزة للمجتمع (ص 9)', action: 'لا توجد معايير موضوعية أو شروط ترشيح في الوثيقة.', output: 'غير محدد', kind: 'gap', alert: 'فجوة كاملة: لا توجد رحلة موثّقة لهذا النوع من الأعضاء.' },
+          { num: '02', title: 'جهة الترشيح والاعتماد', actor: 'غير محدد', sla: 'غير مذكورة', status: 'قيد الاعتماد [افتراضي]', input: 'ملف المرشح', action: 'لم تُحدّد الجهة المخوّلة بمنح العضوية الفخرية.', output: 'غير محدد', kind: 'gap', alert: 'يجب النص هل يُعتمد من الأمين العام أم مجلس الإدارة.' },
+          { num: '03', title: 'منح الصفة الفخرية', actor: 'المجتمع (ص 9)', sla: 'غير مذكورة', status: 'عضو فخري', input: 'قرار المنح', action: 'يُمنح هذه الصفة تقديراً لإسهاماته المتميزة وعطائه للمجتمع.', output: 'صفة عضو فخري', kind: 'ok', alert: null },
+          { num: '04', title: 'المدة والحقوق والمغادرة', actor: 'غير محدد', sla: 'غير مذكورة', status: 'غير محددة', input: 'غير محددة', action: 'لا توجد قواعد لصلاحيات أو مدة أو سحب العضوية الفخرية.', output: 'غير محدد', kind: 'gap', alert: 'يجب تحديد هل العضوية الفخرية دائمة أم مجددة.' }
+        ]
+      },
+      {
+        id: 'advisor',
+        title: 'المستشار — برنامج مرشد (تحليل الفجوات)',
+        category: 'رحلة عضو',
+        pages: 'ص 8، ص 9',
+        note: 'مذكور بشرط خبرة 10 سنوات فأكثر عبر برنامج مرشد، لكنه بلا رحلة تشغيلية.',
+        steps: [
+          { num: '01', title: 'التحقق من شرط الخبرة', actor: 'غير محدد', sla: 'غير مذكورة', status: 'متقدم مستشار', input: 'سيرة ذاتية تثبت خبرة ≥ 10 سنوات (ص 9)', action: 'لا توجد آلية موثّقة للتحقق من سنوات الخبرة أو التخصص.', output: 'غير محدد', kind: 'gap', alert: 'فجوة: ماذا يحدث للمتقدم بخبرة أقل من 10 سنوات؟' },
+          { num: '02', title: 'المقابلة والاعتماد', actor: 'غير محدد', sla: 'غير مذكورة', status: 'قيد الاعتماد', input: 'ملف الخبير', action: 'غير موضح من يقابل المستشار ويعتمده.', output: 'غير محدد', kind: 'gap', alert: 'غياب مسار الاعتماد والتسكين.' },
+          { num: '03', title: 'تقديم المشورة عبر برنامج مرشد', actor: 'المستشار', sla: 'غير مذكورة', status: 'مستشار نشط', input: 'طلبات استشارة', action: 'يقدّم المشورة والتوجيه للمجتمع في مجال تخصصه عبر برنامج مرشد.', output: 'جلسات توجيه واستشارات', kind: 'ok', alert: null },
+          { num: '04', title: 'التقييم والتجديد والمغادرة', actor: 'غير محدد', sla: 'غير مذكورة', status: 'غير محددة', input: 'غير محددة', action: 'لا توجد سياسة لتقييم أثر المستشار أو انتهاء تكليفه.', output: 'غير محدد', kind: 'gap', alert: 'هل تنطبق سياسة المغادرة (ص 16) على المستشار؟ غير مذكور.' }
+        ]
+      },
+      {
+        id: 'resignation',
+        title: 'سياسة المغادرة — الاستقالة العادية',
+        category: 'سياسة عمل',
+        pages: 'ص 16، 17، 18، 19، 21',
+        note: 'تُظهر المحاكاة تعارضاً مباشراً بين مدة الإشعار وسرعة إتمام التسليم وسحب الصلاحيات.',
+        steps: [
+          { num: '01', title: 'تقديم طلب المغادرة كتابياً', actor: 'العضو المغادر', sla: 'إشعار: 14 / 7 / 3 أيام', status: 'نشط ← طالب مغادرة', input: 'نموذج الاستقالة أو رسالة رسمية', action: 'تقديم الطلب كتابياً مع ذكر آخر يوم عمل مقترح.', output: 'طلب مغادرة موثّق', kind: 'ok', alert: null },
+          { num: '02', title: 'الاستلام والإحالة للعضوية', actor: 'مدير الإدارة / المسؤول المباشر', sla: 'خلال 48 ساعة', status: 'طالب مغادرة ← قيد الإحالة', input: 'طلب المغادرة', action: 'استلام الطلب وإحالته لإدارة العضوية. يمكن تقصير الإشعار بموافقة المدير والعضوية.', output: 'طلب محال للعضوية', kind: 'warn', alert: 'إشعار المتطوع 3 أيام فقط، وتستهلك الإحالة وحدها يومين (48 ساعة)!' },
+          { num: '03', title: 'تأكيد القبول وتحديد الموعد', actor: 'إدارة العضوية', sla: 'غير مذكورة', status: 'قيد الإحالة ← مقبول مبدئياً', input: 'الطلب المحال', action: 'تؤكد إدارة العضوية قبول الطلب كتابياً وتحدد موعد التسليم والتسلم.', output: 'خطاب تأكيد + موعد تسليم', kind: 'ok', alert: null },
+          { num: '04', title: 'تقييم المهام المفتوحة', actor: 'مدير الإدارة', sla: 'غير مذكورة', status: 'قيد التسليم', input: 'قائمة مهام ومشاريع العضو', action: 'تحديد ما سيُنجز قبل المغادرة وما سيُسلّم للخلف.', output: 'خطة إنجاز وتسليم', kind: 'ok', alert: null },
+          { num: '05', title: 'مقابلة مغادرة (اختيارية)', actor: 'إدارة العضوية + المغادر', sla: 'غير مذكورة', status: 'قيد التسليم', input: 'تجربة العضو', action: 'مقابلة قصيرة اختيارية لجمع الملاحظات وتحسين بيئة العمل.', output: 'ملاحظات تحسين', kind: 'ok', alert: null },
+          { num: '06', title: 'التسليم والتسلم والتوقيع', actor: 'المسلّم + المستلم + العضوية', sla: 'قبل آخر يوم عمل', status: 'قيد التسليم ← مكتمل التسليم', input: 'ملف التسليم', action: 'تنفيذ التسليم والتسلم وتوقيع النموذج المعتمد ثم إغلاق ملف المغادرة.', output: 'نموذج تسليم موقّع', kind: 'gap', alert: 'خطأ مطبعي حرج في ص 26: سقوط أداة النفي «لا» في قاعدة اكتمال التسليم.' },
+          { num: '07', title: 'سحب الصلاحيات وتغيير كلمات المرور', actor: 'إدارة العضوية + تقنية المعلومات', sla: 'آخر يوم عمل بعد التسليم', status: 'مغادر (مسحوب الصلاحيات)', input: 'تأكيد إغلاق الملف', action: 'تحديث لوحة الإدارة، سحب الوصول للمنصات والبريد، حذف النسخ الشخصية، تغيير كلمات المرور المشتركة.', output: 'تأكيد سحب الوصول', kind: 'warn', alert: 'الاعتماد على «كلمات مرور مشتركة» خطر أمني جوهري؛ كما يصعب التحقق من حذف النسخ الشخصية.' },
+          { num: '08', title: 'الإعلان والشهادة والأرشفة', actor: 'إدارة العضوية + الإعلام', sla: 'غير مذكورة', status: 'مؤرشف (السرية مستمرة)', input: 'ملف مغادرة ملتزم', action: 'الإعلان في الاجتماع الأسبوعي وعبر القنوات عند الحاجة، وإصدار شهادة شكر وخدمة وحفظ السجلات.', output: 'شهادة شكر + سجل مؤرشف', kind: 'ok', alert: null }
+        ]
+      },
+      {
+        id: 'dismissal',
+        title: 'سياسة المغادرة — الإعفاء وانتهاء التكليف',
+        category: 'سياسة عمل',
+        pages: 'ص 16، 18، 19، 21',
+        note: 'الوثيقة تفرّق تعريفاً بين الإعفاء وانتهاء التكليف في ص 16، لكنها لا تفرد لهما مساراً إجرائياً مستقلاً.',
+        steps: [
+          { num: '01', title: 'صدور قرار الإعفاء / انتهاء المدة', actor: 'الإدارة المعنية أو العليا', sla: 'غير مذكورة', status: 'نشط ← قيد الإنهاء', input: 'تقرير أداء/التزام أو انتهاء المدة', action: 'إنهاء التكليف بقرار إداري (إعفاء) أو بانتهاء المدة/المهمة المحددة.', output: 'قرار إنهاء تكليف', kind: 'warn', alert: 'لا يوجد حق تظلم موثّق للمُعفى، ولا آلية إشعار مسبق أو تجديد لمن انتهت مدته.' },
+          { num: '02', title: 'تحديد مستوى المخاطرة (غير مذكور)', actor: 'الإدارة المعنية + العضوية', sla: 'غير مذكورة', status: 'تقييم مخاطرة', input: 'سبب الإعفاء', action: 'لا تفرّق الوثيقة بين إعفاء عادي وإعفاء بسبب خرق أمني/سلوكي يتطلب سحباً فورياً.', output: 'مسار تسليم', kind: 'gap', alert: 'ثغرة أمنية: إبقاء الصلاحيات خلال فترة التسليم لشخص مُعفى قد يعرض بيانات المجتمع للخطر.' },
+          { num: '03', title: 'التسليم وسحب الصلاحيات', actor: 'مدير الإدارة + العضوية + تقنية المعلومات', sla: 'غير مذكورة', status: 'مسحوب الصلاحيات', input: 'المهام المفتوحة', action: 'استكمال التسليم وسحب الوصول وتغيير كلمات المرور المشتركة وتحديث البيانات.', output: 'سحب صلاحيات وتحديث لوحة', kind: 'ok', alert: null },
+          { num: '04', title: 'التقدير والتوثيق', actor: 'إدارة العضوية + الإعلام', sla: 'غير مذكورة', status: 'مؤرشف', input: 'ملف المغادرة', action: 'حفظ النماذج في سجل المجتمع؛ شهادة الشكر للملتزم بالإجراءات (ص 21).', output: 'أرشفة السجل', kind: 'warn', alert: 'غير واضح إن كان المُعفى لضعف الأداء يحصل على شهادة شكر وخدمة أم لا.' }
+        ]
+      },
+      {
+        id: 'absence',
+        title: 'سياسة الانقطاع عن العمل (State Machine)',
+        category: 'سياسة عمل',
+        pages: 'ص 16، ص 20',
+        note: 'محددة أولياً بـ 7 + 7 أيام، لكن المهلة بعد الإنذار النهائي الكتابي مفتوحة بلا رقم محدد!',
+        hasBranch: true,
+        branchLabel: 'محاكاة عودة العضو للتواصل بعد الإنذار',
+        steps: [
+          { num: '01', title: 'غياب 7 أيام دون إبلاغ', actor: 'العضو', sla: '7 أيام', status: 'نشط ← غائب دون إبلاغ', input: 'انقطاع التواصل', action: 'تجاوز العضو 7 أيام غياب دون إشعار مسبق.', output: 'تفعيل مسار الانقطاع', kind: 'warn', alert: 'كيف يُرصد اليوم الأول للانقطاع في غياب سجل حضور أو مهام رقمية؟ [غير مذكور]' },
+          { num: '02', title: 'التواصل ثم التنبيه الأول', actor: 'المسؤول المباشر → إدارة العضوية', sla: 'غير مذكورة', status: 'غائب ← منبَّه (تنبيه أول)', input: 'تقرير الغياب', action: 'يتواصل المسؤول المباشر أولاً ثم ترسل إدارة العضوية تنبيهاً أول.', output: 'تنبيه أول موثّق', kind: 'ok', alert: null },
+          { num: '03', title: 'عدم الرد 7 أيام أخرى → إنذار نهائي', actor: 'إدارة العضوية', sla: '7 أيام إضافية (الإجمالي 14)', status: 'منبَّه ← منذَر نهائياً', input: 'عدم الاستجابة للتنبيه', action: 'إرسال إنذار نهائي كتابي للعضو.', output: 'إنذار نهائي كتابي', kind: 'warn', alert: null, branchAlt: { title: 'عودة العضو للتواصل [غير مذكور]', desc: 'الوثيقة لا توضح إجراءات إعادة دمج العضو أو ما إذا كان يتلقى مخالفة/إعادة تقييم.' } },
+          { num: '04', title: 'المهلة بعد الإنذار النهائي', actor: 'إدارة العضوية', sla: 'غير محددة في الوثيقة (!)', status: 'منذَر نهائياً ← انتظار غير مسقوف', input: 'لا يوجد رد', action: 'انتظار رد العضو بعد الإنذار النهائي قبل اعتباره منسحباً.', output: 'قرار انسحاب تلقائي', kind: 'gap', alert: 'ثغرة زمنية: لم تُحدّد مهلة الرد بعد الإنذار النهائي (مثلاً: 72 ساعة / 3 أيام عمل).' },
+          { num: '05', title: 'الانسحاب وسحب الصلاحيات', actor: 'إدارة العضوية + تقنية المعلومات + المدير', sla: 'غير مذكورة', status: 'منسحب قسرياً ← مسحوب الصلاحيات', input: 'قرار الانسحاب', action: 'يُعد العضو منسحباً، تُسحب الصلاحيات ويُعاد توزيع مهامه، ويبقى التزام السرية قائماً.', output: 'إعادة توزيع مهام وسحب وصول', kind: 'ok', alert: null }
+        ]
+      },
+      {
+        id: 'emergency',
+        title: 'سياسة المغادرة الطارئة',
+        category: 'سياسة عمل',
+        pages: 'ص 19، ص 21',
+        note: 'أفضل مسار أمني بالوثيقة لأنها تسحب الصلاحيات فوراً قبل إعداد ملف التسليم.',
+        steps: [
+          { num: '01', title: 'تعذّر الإشعار المسبق', actor: 'العضو / مدير الإدارة', sla: 'فوري', status: 'نشط ← حالة طارئة', input: 'ظروف طارئة', action: 'تُفعّل السياسة عند تعذّر الإشعار المسبق للظروف الطارئة.', output: 'بلاغ طوارئ', kind: 'ok', alert: null },
+          { num: '02', title: 'السحب الفوري للصلاحيات', actor: 'إدارة العضوية + تقنية المعلومات', sla: 'فوراً', status: 'حالة طارئة ← مسحوب الصلاحيات', input: 'أمر سحب فوري', action: 'يُسحب الوصول للمنصات والبريد والمجموعات والملفات فوراً.', output: 'إيقاف كامل للوصول', kind: 'ok', alert: null },
+          { num: '03', title: 'إعداد ملف التسليم بالنيابة', actor: 'مدير الإدارة أو نائبه + إدارة العضوية', sla: 'خلال 7 أيام قدر الإمكان', status: 'قيد إعداد التسليم', input: 'حسابات وملفات العضو المتاحة', action: 'يتولى مدير الإدارة أو نائبه إعداد ملف التسليم بالتنسيق مع إدارة العضوية.', output: 'ملف تسليم بديل', kind: 'warn', alert: 'فجوة: ماذا لو لم تكن مهام العضو موثّقة مركزياً أو كان يستخدم ملفات على جهازه الشخصي؟' },
+          { num: '04', title: 'التوثيق والأرشفة', actor: 'إدارة العضوية', sla: 'غير مذكورة', status: 'مؤرشف', input: 'نماذج المغادرة والتسليم', action: 'حفظ النماذج في سجل المجتمع وتحديث قوائم التواصل.', output: 'سجل مغادرة طارئة محفوظ', kind: 'ok', alert: null }
+        ]
+      },
+      {
+        id: 'handover',
+        title: 'سياسة التسليم والتسلم (7 مراحل)',
+        category: 'سياسة عمل',
+        pages: 'ص 22 إلى ص 29',
+        note: 'مجموع المراحل قبل التوقيع (7–11 يوماً بدون حساب الـ 48 ساعة لإحالة المغادرة) يتعارض مع إشعار المتطوع (3 أيام) والتنفيذي (7 أيام).',
+        steps: [
+          { num: '01', title: 'الإخطار بالمغادرة والخلف', actor: 'إدارة العضوية', sla: 'خلال 48 ساعة', status: 'إخطار الأطراف', input: 'طلب مغادرة مقبول', action: 'تُبلغ إدارة العضوية الأطراف بالمغادرة والخلف وموعد التسليم.', output: 'إشعار رسمي', kind: 'ok', alert: null },
+          { num: '02', title: 'إعداد ملف التسليم (8 بنود)', actor: 'المسلّم (المغادر)', sla: '3 إلى 7 أيام', status: 'قيد إعداد الملف', input: 'قائمة ص 25 (بدون كلمات مرور)', action: 'تجهيز وصف الدور، المشاريع، الملفات، الصلاحيات، الفريق، الشركاء، المؤشرات، والتوصيات.', output: 'ملف تسليم مبدئي', kind: 'warn', alert: '3 إلى 7 أيام وحدها تتجاوز أو تستهلك كامل إشعار المتطوع (3 أيام) والتنفيذي (7 أيام)!' },
+          { num: '03', title: 'مراجعة مدير الإدارة', actor: 'مدير الإدارة المعنية', sla: 'يومان (خطأ نحوي: يومان)', status: 'قيد المراجعة', input: 'ملف التسليم المبدئي', action: 'يراجع المدير الملف ويعتمده أو يطلب استكماله.', output: 'ملف معتمد / معاد للاستكمال', kind: 'warn', alert: 'لا يوجد سقف زمني لإعادة الاستكمال إذا كان الملف ناقصاً.' },
+          { num: '04', title: 'اجتماع التسليم', actor: 'المسلّم + المستلم + إدارة العضوية', sla: 'جلسة 60 دقيقة', status: 'اجتماع قائم', input: 'الملف المعتمد', action: 'شرح المهام والمشاريع ومناقشة الملف والإجابة عن أسئلة المستلم.', output: 'تفاهم كامل ونقاط معلقة', kind: 'ok', alert: null },
+          { num: '05', title: 'التوقيع ونقل الصلاحيات', actor: 'الأطراف الثلاثة + تقنية المعلومات', sla: 'غير مذكورة', status: 'تم التسليم والتوقيع', input: 'نموذج ص 27 + قائمة ص 28', action: 'توقيع النموذج من المسلّم والمستلم وإدارة العضوية، ونقل الصلاحيات وتغيير كلمات المرور.', output: 'نموذج موقّع + صلاحيات منقولة', kind: 'gap', alert: 'جدول التوقيعات (ص 29) لا يحتوي خانة توقيع لمدير الإدارة ولا لإدارة تقنية المعلومات!' },
+          { num: '06', title: 'المتابعة بعد التسليم', actor: 'المسلّم + إدارة العضوية', sla: '7 إلى 14 يوماً', status: 'متابعة ما بعد التسليم', input: 'استفسارات الخلف', action: 'يبقى المسلّم متاحاً للاستفسار وتتابع إدارة العضوية سير العمل.', output: 'تقرير استقرار', kind: 'warn', alert: 'تعارض: هذه المرحلة تفترض توفر المغادر بعد سحب صلاحياته وحذف ملفاته الشخصية في آخر يوم عمل (ص 19).' },
+          { num: '07', title: 'الإغلاق وإعلان التعيين', actor: 'إدارة العضوية', sla: 'غير مذكورة', status: 'مغلق ومؤرشف', input: 'انتهاء المتابعة', action: 'تؤكد إدارة العضوية اكتمال العملية وتحفظ الملف وتعلن التعيين.', output: 'ملف محفوظ وإعلان رسمي', kind: 'ok', alert: null }
+        ]
+      }
+    ];
+
+    const EDGE_CASES = [
+      { id: 1, cat: 'journeys', sev: 'متوسط', title: 'ترقية متطوع إلى تنفيذي أو انتقال تنفيذي لإدارة أخرى', flow: 'رحلة المتطوع / التنفيذي', cov: 'غير مغطاة', risk: 'ازدواج أدوار أو فقدان مهام الإدارة السابقة.', fix: 'إضافة مسار «النقل الداخلي والترقية» يتضمن تسليماً مخففاً للمهام القديمة قبل التسكين الجديد.' },
+      { id: 2, cat: 'handover', sev: 'حرج', title: 'متطوع إشعاره 3 أيام لكن التسليم يتطلب 8–12 يوماً', flow: 'المغادرة + التسليم والتسلم (ص 17، 24)', cov: 'متعارضة', risk: 'تسليم ناقص أو بقاء الصلاحيات مفتوحة بعد المغادرة.', fix: 'رفع إشعار المتطوع إلى 7 أيام أو إنشاء مسار تسليم مبسّط وسريع للمتطوعين خلال 48 ساعة.' },
+      { id: 3, cat: 'departure', sev: 'متوسط', title: 'استقالة أو انقطاع عضو تنفيذي في منتصف الفترة التجريبية', flow: 'رحلة التنفيذي + المغادرة', cov: 'غير مغطاة', risk: 'ضياع مهام وتقييمات قيد التنفيذ.', fix: 'اعتماد قائمة إغلاق سريعة خلال 48 ساعة وسحب وصول فوري للحالات في الفترة التجريبية.' },
+      { id: 4, cat: 'handover', sev: 'متوسط', title: 'غياب «الخلف» عند مغادرة عضو تنفيذي أو مدير', flow: 'التسليم والتسلم (ص 26)', cov: 'مغطاة جزئياً', risk: 'تراكم المهام على المدير أو نائبه لأجل غير مسمى.', fix: 'تحديد سقف زمني للاستلام المؤقت (مثلاً 30 يوماً) وتفعيل استقطاب بديل تلقائي.' },
+      { id: 5, cat: 'handover', sev: 'حرج', title: 'مغادرة «مدير الإدارة» و«نائبه» في نفس الفترة', flow: 'المغادرة + التسليم والتسلم', cov: 'غير مغطاة', risk: 'شلل إداري وفقدان جهة اعتماد ملف التسليم.', fix: 'تصعيد تلقائي للإدارة التنفيذية/الأمين العام لتعيين قائم بالأعمال مؤقت واعتماد التسليم.' },
+      { id: 6, cat: 'handover', sev: 'حرج', title: 'رفض المسلّم (المغادر) التوقيع أو التعاون', flow: 'التسليم والتسلم (ص 26، 29)', cov: 'غير مغطاة', risk: 'تعطيل إغلاق الملف وبقاء الصلاحيات نشطة.', fix: 'سحب الصلاحيات تلقائياً في آخر يوم عمل وإعداد ملف التسليم بالإجماع من المدير والمستلم بحضور العضوية.' },
+      { id: 7, cat: 'handover', sev: 'متوسط', title: 'عدم استجابة المستلم أو رفضه استلام ملف ناقص', flow: 'التسليم والتسلم (ص 24)', cov: 'مغطاة جزئياً', risk: 'تجاوز مدة الإشعار وتأخر إغلاق الملف.', fix: 'منح مهلة 24 ساعة لإغلاق النواقص، وإلا يُسجل النقص كبند معلق وتُسحب الصلاحيات بالموعد.' },
+      { id: 8, cat: 'departure', sev: 'متوسط', title: 'عودة العضو «المنقطع» للتواصل بعد الإنذار النهائي', flow: 'الانقطاع عن العمل (ص 20)', cov: 'غير مغطاة', risk: 'ارتباك في إعادة قبوله وصلاحياته.', fix: 'اشتراط مراجعة العودة من المدير والعضوية؛ وبعد سحب الصلاحيات يعامل كطلب انضمام جديد.' },
+      { id: 9, cat: 'departure', sev: 'حرج', title: 'إعفاء عضو بسبب خرق أمني أو سلوكي خطير', flow: 'المغادرة — الإعفاء (ص 16)', cov: 'غير مغطاة', risk: 'استغلال فترة التسليم لتسريب أو حذف البيانات.', fix: 'تطبيق مسار المغادرة الطارئة وسحب الصلاحيات فوراً لحظة صدور قرار الإعفاء.' },
+      { id: 10, cat: 'journeys', sev: 'متوسط', title: 'تقديم عضو مستفيد من دولة لا يوجد فيها فرع مجتمع دولي', flow: 'رحلة المستفيد (ص 10)', cov: 'غير مغطاة', risk: 'تعليق العضو في الخطوة 3 وعدم حصوله على رابط.', fix: 'توجيهه تلقائياً لمجموعة عامة/إقليمية للمجتمع لحين افتتاح فرع بدولته.' },
+      { id: 11, cat: 'journeys', sev: 'منخفض', title: 'تقديم على فرصة تطوعية بدون رقم عضوية مسبق', flow: 'رحلة المتطوع (ص 11)', cov: 'غير مغطاة', risk: 'تكرار السجلات أو سقوط الطلب.', fix: 'جعل رقم العضوية حقلاً إلزامياً أو توليده تلقائياً عند أول تقديم.' },
+      { id: 12, cat: 'journeys', sev: 'منخفض', title: 'رفض متطوع أو عدم قبوله في أي فرصة رغم رغبته', flow: 'رحلة المتطوع (ص 3)', cov: 'غير مغطاة', risk: 'إحباط المتطوع وتسرّبه من المجتمع.', fix: 'إرسال إشعار مهذب وإبقاؤه في قائمة مواهب/انتظار لإشعاره بالفرص المناسبة لتخصصه.' },
+      { id: 13, cat: 'journeys', sev: 'متوسط', title: 'رسوب العضو التنفيذي في تقييم الفترة التجريبية', flow: 'رحلة التنفيذي (ص 12)', cov: 'غير مغطاة', risk: 'غموض مصير العضو بين البقاء أو الاستبعاد.', fix: 'تحديد 3 قرارات رسمية: اعتماد / تمديد لمرة واحدة / إعادة لصفة متطوع أو مستفيد.' },
+      { id: 14, cat: 'handover', sev: 'حرج', title: 'اكتشاف احتفاظ المغادر بنسخ شخصية أو إفشاء بيانات بعد الإغلاق', flow: 'السرية والموارد (ص 19–20)', cov: 'غير مغطاة', risk: 'تسريب بيانات الأعضاء (3,279+ عضو كما في ص 1).', fix: 'توقيع NDA عند الانضمام وإقرار حذف عند المغادرة مع آلية تصعيد إداري/قانوني.' },
+      { id: 15, cat: 'handover', sev: 'حرج', title: 'تعذّر تغيير كلمة مرور مشتركة لأن المغادر يملك هاتف/إيميل الاسترداد (2FA)', flow: 'سحب الصلاحيات (ص 19)', cov: 'غير مغطاة', risk: 'فقدان السيطرة على حسابات رسمية أو مجموعات.', fix: 'حظر الحسابات الشخصية في الاسترداد وربط جميع الحسابات ببريد تقنية المعلومات المؤسسي.' },
+      { id: 16, cat: 'journeys', sev: 'متوسط', title: 'ارتكاب عضو مستفيد مخالفة داخل مجموعة فرع الدولة', flow: 'رحلة المستفيد', cov: 'غير مغطاة', risk: 'غياب مسار تأديبي أو حظر للمستفيد.', fix: 'إضافة ميثاق سلوك وصلاحيات إشراف وحظر لمجموعات الفروع.' },
+      { id: 17, cat: 'departure', sev: 'منخفض', title: 'مغادرة عضو يوم 14–15 من الشهر أثناء حملة الإعلان الشهري', flow: 'إدارة المنصات (ص 4)', cov: 'غير مغطاة', risk: 'تعطّل الإعلان الشهري وتأخر الرد على الاستفسارات.', fix: 'تفعيل قاعدة الاستلام المؤقت قبل يوم 12 من كل شهر لضمان الاستمرارية.' },
+      { id: 18, cat: 'departure', sev: 'منخفض', title: 'خلاف بين المدير وإدارة العضوية حول تقصير مدة الإشعار', flow: 'مدة الإشعار (ص 17)', cov: 'مغطاة جزئياً', risk: 'تعليق قرار المغادرة لعدم وجود جهة ترجيح.', fix: 'التصعيد للإدارة التنفيذية أو الأمين العام للبتّ خلال 24 ساعة.' }
+    ];
+
+    const AUDIT_SECTIONS = [
+      {
+        title: 'الأخطاء المعنوية والمطبعية الحرجة',
+        color: 'red',
+        items: [
+          { page: 'ص 26 (القاعدة 1)', text: 'مكتوب: «تُعدّ عملية التسليم مكتملة إلا بتوقيع النموذج» — سقطت أداة النفي «لا» مما يقلب المعنى تماماً! الصواب: «لا تُعدّ عملية التسليم مكتملة إلا بتوقيع النموذج...».' },
+          { page: 'ص 12 (رحلة التنفيذي)', text: 'العنوان ينص على «مسار من 8 خطوات في مرحلتين»، لكن المرسوم فعلياً 7 خطوات فقط (01 إلى 07).' },
+          { page: 'ص 22، ص 24، ص 28', text: 'أخطاء مطبعية/نحوية: «ساسية التسليم والتسلم» (ص 22)، «خلال يومان» والصواب «يومين» (ص 24)، «المستليم» والصواب «المستلم» (ص 28).' }
+        ]
+      },
+      {
+        title: 'تضارب المسميات والخطوات بين الصفحات',
+        color: 'amber',
+        items: [
+          { page: 'ص 3 مقابل ص 11', text: 'رحلة المتطوع تتكون من 7 خطوات في ص 3 (تشمل تحديد الاحتياجات والتصفية والتسكين)، بينما ص 11 تختصرها إلى 5 خطوات وتنتهي عند التقديم.' },
+          { page: 'ص 3، ص 12، ص 14', text: 'نفس الجهة المختصة باختيار المقبولين سُميت: «الجهة المختصة» (ص 3)، و«المكتب التنفيذي» (ص 12)، و«الفريق المختص» (ص 14).' },
+          { page: 'ص 8–9', text: 'وجود 5 أنواع للأعضاء، لكن لا توجد رحلات موثّقة لـ «العضو الفخري» أو «المستشار (برنامج مرشد)».' }
+        ]
+      },
+      {
+        title: 'مخاطر أمن المعلومات والصلاحيات',
+        color: 'rose',
+        items: [
+          { page: 'ص 19، ص 25', text: 'الإشارة إلى «كلمات المرور المشتركة» تكشف ضعفاً في تطبيق الحسابات الفردية ومبدأ الصلاحيات الأدنى (RBAC).' },
+          { page: 'ص 19 مقابل ص 16', text: 'سحب الصلاحيات بعد إكمال التسليم في المغادرة العادية قد يُشكّل خطراً في حالات الإعفاء بسبب أداء أو مخالفة.' },
+          { page: 'ص 29', text: 'جدول التوقيعات يخلو من خانة توقيع مدير الإدارة (معتمد الملف) وإدارة تقنية المعلومات (مسؤولة الصلاحيات).' },
+          { page: 'ص 13، ص 20', text: 'لا توجد خطوة لتوقيع اتفاقية عدم إفشاء (NDA) عند بدء الرحلة رغم التأكيد على السرية عند المغادرة.' }
+        ]
+      },
+      {
+        title: 'فجوات المدد الزمنية ومؤشرات الأداء (KPIs)',
+        color: 'teal',
+        items: [
+          { page: 'ص 3، ص 6، ص 12', text: 'عدم تحديد مدة «الفترة التجريبية» للعضو التنفيذي في أي صفحة.' },
+          { page: 'ص 20', text: 'غياب مهلة الانتظار بعد «الإنذار النهائي الكتابي» قبل اعتبار العضو منسحباً.' },
+          { page: 'ص 6', text: 'مؤشرات الأداء موسومة بأنها «مقترحة وتحتاج إلى اعتماد مستهدفاتها» وتفتقر للمعادلات ومؤشرات دوران الأعضاء والالتزام بالتسليم.' }
+        ]
+      }
+    ];
+
+    // ===================== STATE =====================
+    let currentFlowId = FLOWS[0].id;
+    let currentStepIdx = 0;
+    let showBranchAlt = false;
+    let playTimer = null;
+    let logs = [];
+
+    let tlRole = 'volunteer';
+    let tlMode = 'parallel';
+
+    let ecCat = 'all';
+    let ecSev = 'all';
+    let ecQuery = '';
+
+    // ===================== TABS =====================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          const active = b.dataset.tab === tab;
+          b.setAttribute('aria-selected', active);
+          b.className = active
+            ? 'tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-adh-mint text-adh-dark shadow-sm'
+            : 'tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white/10 text-white hover:bg-white/20';
+        });
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      });
+    });
+
+    // ===================== SIMULATOR =====================
+    const flowSelect = document.getElementById('flowSelect');
+    const pipelineContainer = document.getElementById('pipelineContainer');
+    const stepInspector = document.getElementById('stepInspector');
+    const eventLog = document.getElementById('eventLog');
+    const branchBar = document.getElementById('branchBar');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const btnPlay = document.getElementById('btnPlay');
+    const btnReset = document.getElementById('btnReset');
+
+    function populateFlowSelect() {
+      const grouped = { 'رحلة عضو': [], 'سياسة عمل': [] };
+      FLOWS.forEach(f => grouped[f.category].push(f));
+      flowSelect.innerHTML = Object.entries(grouped).map(([label, items]) =>
+        `<optgroup label="${label}">${items.map(f => `<option value="${f.id}">${f.title} (${f.steps.length} خطوات)</option>`).join('')}</optgroup>`
+      ).join('');
+    }
+
+    function getFlow() {
+      return FLOWS.find(f => f.id === currentFlowId) || FLOWS[0];
+    }
+
+    function pushLog(step, isBranch = false) {
+      const flow = getFlow();
+      const time = new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      logs.unshift({
+        time,
+        flow: flow.title,
+        num: step.num,
+        title: isBranch && step.branchAlt ? step.branchAlt.title : step.title,
+        status: step.status,
+        hasAlert: !!step.alert || isBranch
+      });
+      if (logs.length > 30) logs.pop();
+      renderLog();
+    }
+
+    function renderLog() {
+      document.getElementById('logCount').textContent = `${logs.length} أحداث`;
+      if (!logs.length) {
+        eventLog.innerHTML = `<div class="text-emerald-100/60 text-center py-6">ابدأ التنقل لعرض سجل انتقالات الحالات...</div>`;
+        return;
+      }
+      eventLog.innerHTML = logs.map(l => `
+        <div class="rounded-xl p-2.5 bg-white/10 border ${l.hasAlert ? 'border-amber-400/40' : 'border-white/10'}">
+          <div class="flex items-center justify-between text-[10px] text-emerald-200/80 mb-1">
+            <span>${l.flow}</span>
+            <span>${l.time}</span>
+          </div>
+          <div class="font-semibold text-white">خطوة ${l.num}: ${l.title}</div>
+          <div class="text-[11px] text-adh-mint mt-0.5">${l.status}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderSimulator() {
+      const flow = getFlow();
+      const step = flow.steps[currentStepIdx];
+
+      document.getElementById('flowMeta').innerHTML = `
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-adh-dark text-white font-semibold">${flow.category}</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">المرجع: ${flow.pages}</span>
+        </div>
+        <span class="text-slate-600">${flow.note}</span>
+      `;
+
+      document.getElementById('progressText').textContent = `الخطوة ${currentStepIdx + 1} من ${flow.steps.length}`;
+
+      // Pipeline nodes
+      pipelineContainer.innerHTML = flow.steps.map((s, idx) => {
+        const isActive = idx === currentStepIdx;
+        const isDone = idx < currentStepIdx;
+        let cls = 'bg-slate-50 border-slate-200 text-slate-700';
+        if (s.kind === 'gap') cls = 'bg-red-50 border-red-200 text-red-800';
+        else if (s.kind === 'warn') cls = 'bg-amber-50 border-amber-200 text-amber-900';
+        if (isDone) cls = 'bg-adh-light border-teal-300 text-adh-dark';
+        if (isActive) cls = 'bg-adh-teal border-adh-dark text-white pulse-ring';
+
+        return `
+          <button data-step-idx="${idx}" class="step-node flex-1 min-w-[125px] text-right p-3 rounded-xl border-2 ${cls}">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-bold opacity-85">خطوة ${s.num}</span>
+              ${s.kind === 'gap' ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-red-600 text-white">ثغرة</span>' : ''}
+              ${s.kind === 'warn' && !isActive ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500 text-white">تنبيه</span>' : ''}
+            </div>
+            <div class="text-xs font-bold leading-snug line-clamp-2">${s.title}</div>
+          </button>
+        `;
+      }).join('');
+
+      pipelineContainer.querySelectorAll('[data-step-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          stopPlay();
+          currentStepIdx = Number(btn.dataset.stepIdx);
+          showBranchAlt = false;
+          pushLog(getFlow().steps[currentStepIdx]);
+          renderSimulator();
+        });
+      });
+
+      // Branch bar
+      if (step.branchAlt) {
+        branchBar.classList.remove('hidden');
+        branchBar.innerHTML = `
+          <span class="font-bold text-slate-700">نقطة قرار في هذه الخطوة:</span>
+          <button id="btnToggleBranch" class="px-3 py-1.5 rounded-lg font-bold border transition ${showBranchAlt ? 'bg-red-600 text-white border-red-600' : 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100'}">
+            ${showBranchAlt ? 'العودة للمسار الطبيعي' : 'تجربة ' + step.branchAlt.title}
+          </button>
+        `;
+        document.getElementById('btnToggleBranch').addEventListener('click', () => {
+          showBranchAlt = !showBranchAlt;
+          pushLog(step, showBranchAlt);
+          renderSimulator();
+        });
+      } else {
+        branchBar.classList.add('hidden');
+      }
+
+      // Inspector
+      const badgeColor = step.kind === 'gap'
+        ? 'bg-red-100 text-red-800 border-red-200'
+        : step.kind === 'warn'
+          ? 'bg-amber-100 text-amber-800 border-amber-200'
+          : 'bg-emerald-100 text-emerald-800 border-emerald-200';
+
+      const slaColor = step.sla.includes('غير')
+        ? 'text-red-700 bg-red-50 border-red-200'
+        : 'text-adh-dark bg-adh-light border-teal-200';
+
+      stepInspector.innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <div class="flex items-center gap-2 mb-1.5">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${badgeColor}">الخطوة ${step.num}</span>
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full border ${slaColor}">المدة (SLA): ${step.sla}</span>
+            </div>
+            <h3 class="text-lg font-bold text-adh-dark">${step.title}</h3>
+          </div>
+          <div class="text-left">
+            <div class="text-[11px] text-slate-400">تغير حالة العضو</div>
+            <div class="text-xs font-bold text-adh-teal mt-0.5">${step.status}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-4">
+          <div class="p-3.5 rounded-xl bg-adh-surface border border-slate-200/70">
+            <div class="text-[11px] font-bold text-slate-500 mb-1">الجهة المسؤولة (Actor)</div>
+            <div class="text-sm font-semibold text-adh-ink">${step.actor}</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-adh-surface border border-slate-200/70">
+            <div class="text-[11px] font-bold text-slate-500 mb-1">المدخلات (Inputs)</div>
+            <div class="text-sm font-semibold text-adh-ink">${step.input}</div>
+          </div>
+          <div class="sm:col-span-2 p-3.5 rounded-xl bg-white border border-teal-200">
+            <div class="text-[11px] font-bold text-adh-teal mb-1">الإجراء الفعلي حسب الوثيقة</div>
+            <div class="text-sm text-slate-800 leading-relaxed">${step.action}</div>
+          </div>
+          <div class="sm:col-span-2 p-3.5 rounded-xl bg-adh-surface border border-slate-200/70">
+            <div class="text-[11px] font-bold text-slate-500 mb-1">المخرجات (Outputs)</div>
+            <div class="text-sm font-semibold text-adh-ink">${step.output}</div>
+          </div>
+        </div>
+
+        ${showBranchAlt && step.branchAlt ? `
+          <div class="mt-4 p-4 rounded-xl bg-red-50 border border-red-300 text-red-900">
+            <div class="text-xs font-bold mb-1">⚡ ${step.branchAlt.title}</div>
+            <p class="text-xs leading-relaxed">${step.branchAlt.desc}</p>
+          </div>
+        ` : ''}
+
+        ${step.alert ? `
+          <div class="mt-4 p-4 rounded-xl ${step.kind === 'gap' ? 'bg-red-50 border-red-200 text-red-900' : 'bg-amber-50 border-amber-200 text-amber-900'} border">
+            <div class="text-xs font-bold mb-1">${step.kind === 'gap' ? '🚨 ثغرة / تناقض مكتشف' : '⚠️ ملاحظة تشغيلية'}</div>
+            <p class="text-xs leading-relaxed">${step.alert}</p>
+          </div>
+        ` : `
+          <div class="mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-medium">
+            ✓ خطوة سليمة ومنطقية وفق ما ورد في الوثيقة (يُوصى فقط بإضافة مدة SLA إن لم تكن محددة).
+          </div>
+        `}
+      `;
+
+      btnPrev.disabled = currentStepIdx === 0;
+      btnNext.disabled = currentStepIdx === flow.steps.length - 1;
+    }
+
+    function stopPlay() {
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+      }
+      btnPlay.textContent = '▶ تشغيل تلقائي';
+    }
+
+    flowSelect.addEventListener('change', () => {
+      stopPlay();
+      currentFlowId = flowSelect.value;
+      currentStepIdx = 0;
+      showBranchAlt = false;
+      logs = [];
+      pushLog(getFlow().steps[0]);
+      renderSimulator();
+    });
+
+    btnPrev.addEventListener('click', () => {
+      stopPlay();
+      if (currentStepIdx > 0) {
+        currentStepIdx--;
+        showBranchAlt = false;
+        pushLog(getFlow().steps[currentStepIdx]);
+        renderSimulator();
+      }
+    });
+
+    btnNext.addEventListener('click', () => {
+      const flow = getFlow();
+      if (currentStepIdx < flow.steps.length - 1) {
+        currentStepIdx++;
+        showBranchAlt = false;
+        pushLog(flow.steps[currentStepIdx]);
+        renderSimulator();
+      } else {
+        stopPlay();
+      }
+    });
+
+    btnPlay.addEventListener('click', () => {
+      if (playTimer) {
+        stopPlay();
+        return;
+      }
+      const flow = getFlow();
+      if (currentStepIdx >= flow.steps.length - 1) {
+        currentStepIdx = 0;
+        showBranchAlt = false;
+        pushLog(flow.steps[0]);
+        renderSimulator();
+      }
+      btnPlay.textContent = '⏸ إيقاف مؤقت';
+      playTimer = setInterval(() => {
+        if (currentStepIdx < getFlow().steps.length - 1) {
+          currentStepIdx++;
+          showBranchAlt = false;
+          pushLog(getFlow().steps[currentStepIdx]);
+          renderSimulator();
+        } else {
+          stopPlay();
+        }
+      }, 1700);
+    });
+
+    btnReset.addEventListener('click', () => {
+      stopPlay();
+      currentStepIdx = 0;
+      showBranchAlt = false;
+      logs = [];
+      pushLog(getFlow().steps[0]);
+      renderSimulator();
+    });
+
+    // ===================== TIMELINE CALCULATOR =====================
+    const ROLE_NOTICE = { volunteer: 3, executive: 7, manager: 14 };
+    const ROLE_LABEL = { volunteer: 'متطوع', executive: 'عضو تنفيذي', manager: 'مدير إدارة / نائب' };
+
+    const rangePrep = document.getElementById('rangePrep');
+    const rangeReview = document.getElementById('rangeReview');
+    const rangeFollow = document.getElementById('rangeFollow');
+
+    function renderTimeline() {
+      const notice = ROLE_NOTICE[tlRole];
+      const notify = tlMode === 'parallel' ? 2 : 4;
+      const prep = Number(rangePrep.value);
+      const review = Number(rangeReview.value);
+      const meetSign = 1;
+      const follow = Number(rangeFollow.value);
+
+      const requiredBeforeExit = notify + prep + review + meetSign;
+      const diff = notice - requiredBeforeExit;
+      const maxScale = Math.max(notice, requiredBeforeExit, 14);
+
+      document.getElementById('valPrep').textContent = `${prep} أيام`;
+      document.getElementById('valReview').textContent = `${review} ${review === 2 ? 'يومين' : review === 1 ? 'يوم' : 'أيام'}`;
+      document.getElementById('valFollow').textContent = `${follow} أيام`;
+
+      document.getElementById('lblNoticeDays').textContent = `${notice} أيام (${ROLE_LABEL[tlRole]})`;
+      document.getElementById('lblRequiredDays').textContent = `${requiredBeforeExit} أيام`;
+      document.getElementById('lblRequiredDays').className = diff < 0 ? 'text-red-600' : 'text-emerald-700';
+
+      const barNotice = document.getElementById('barNotice');
+      barNotice.style.width = `${Math.round((notice / maxScale) * 100)}%`;
+      barNotice.textContent = `${notice} أيام`;
+
+      document.getElementById('barBreakdown').innerHTML = `
+        <div class="h-full bg-sky-600 text-white text-[11px] font-bold flex items-center justify-center" style="width:${(notify / maxScale) * 100}%" title="إحالة/إخطار">${notify}ي</div>
+        <div class="h-full bg-teal-600 text-white text-[11px] font-bold flex items-center justify-center" style="width:${(prep / maxScale) * 100}%" title="إعداد ملف">${prep}ي</div>
+        <div class="h-full bg-amber-500 text-white text-[11px] font-bold flex items-center justify-center" style="width:${(review / maxScale) * 100}%" title="مراجعة">${review}ي</div>
+        <div class="h-full bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center" style="width:${(meetSign / maxScale) * 100}%" title="اجتماع وتوقيع">${meetSign}ي</div>
+      `;
+
+      const verdict = document.getElementById('timelineVerdict');
+      if (diff < 0) {
+        verdict.className = 'rounded-2xl p-4 border bg-red-50 border-red-200 text-red-900';
+        verdict.innerHTML = `
+          <div class="text-sm font-bold">🚨 تعارض زمني: عجز بمقدار ${Math.abs(diff)} يوم عمل!</div>
+          <p class="text-xs mt-1 leading-relaxed">لا يمكن إتمام مراحل التسليم والتسلم (${requiredBeforeExit} يوماً) ضمن مدة إشعار «${ROLE_LABEL[tlRole]}» (${notice} أيام). يلزم إما رفع مدة الإشعار أو اعتماد مسار تسليم سريع ومبسّط.</p>
+        `;
+      } else {
+        verdict.className = 'rounded-2xl p-4 border bg-emerald-50 border-emerald-200 text-emerald-900';
+        verdict.innerHTML = `
+          <div class="text-sm font-bold">✓ مدة الإشعار كافية (هامش أمان: ${diff} ${diff === 1 ? 'يوم' : 'أيام'})</div>
+          <p class="text-xs mt-1 leading-relaxed">تسمح مدة إشعار «${ROLE_LABEL[tlRole]}» (${notice} أيام) بإكمال التسليم والتسلم قبل آخر يوم عمل${diff <= 2 ? '، لكن الهامش ضيق جداً وأي تأخير سيتجاوز المدة!' : '.'}</p>
+        `;
+      }
+
+      document.getElementById('followupWarning').textContent =
+        `تُلزم ص 24 المسلّم بالبقاء متاحاً للاستفسار لمدة ${follow} يوماً بعد التوقيع، رغم أن ص 19 تنص على سحب جميع صلاحياته وحذف النسخ الشخصية في آخر يوم عمل. يُنصح بإيضاح قناة التواصل والالتزام الزمني لهذه الفترة.`;
+
+      document.getElementById('timelineKpis').innerHTML = `
+        <div class="rounded-xl bg-adh-surface border border-slate-200 p-3 text-center">
+          <div class="text-[11px] text-slate-500">إجمالي ما قبل الإغلاق</div>
+          <div class="text-lg font-bold text-adh-dark mt-0.5">${requiredBeforeExit + follow} يوماً</div>
+        </div>
+        <div class="rounded-xl bg-adh-surface border border-slate-200 p-3 text-center">
+          <div class="text-[11px] text-slate-500">الفارق عن الإشعار</div>
+          <div class="text-lg font-bold ${diff < 0 ? 'text-red-600' : 'text-emerald-700'} mt-0.5">${diff < 0 ? diff : '+' + diff} يوم</div>
+        </div>
+        <div class="rounded-xl bg-adh-surface border border-slate-200 p-3 text-center">
+          <div class="text-[11px] text-slate-500">معدل التغطية</div>
+          <div class="text-lg font-bold text-adh-teal mt-0.5">${Math.min(100, Math.round((notice / requiredBeforeExit) * 100))}%</div>
+        </div>
+      `;
+    }
+
+    document.querySelectorAll('.role-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        tlRole = btn.dataset.role;
+        document.querySelectorAll('.role-btn').forEach(b => {
+          const active = b.dataset.role === tlRole;
+          b.className = active
+            ? 'role-btn px-2 py-2.5 rounded-xl border text-xs font-bold transition bg-adh-teal text-white border-adh-teal'
+            : 'role-btn px-2 py-2.5 rounded-xl border text-xs font-bold transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+        });
+        renderTimeline();
+      });
+    });
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        tlMode = btn.dataset.mode;
+        document.querySelectorAll('.mode-btn').forEach(b => {
+          const active = b.dataset.mode === tlMode;
+          b.className = active
+            ? 'mode-btn px-3 py-2 rounded-xl border text-xs font-semibold transition bg-adh-light text-adh-dark border-adh-teal'
+            : 'mode-btn px-3 py-2 rounded-xl border text-xs font-semibold transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+        });
+        renderTimeline();
+      });
+    });
+
+    [rangePrep, rangeReview, rangeFollow].forEach(el => el.addEventListener('input', renderTimeline));
+
+    // ===================== EDGE CASE LAB =====================
+    function renderEdgeCases() {
+      const q = ecQuery.trim().toLowerCase();
+      const filtered = EDGE_CASES.filter(ec => {
+        if (ecCat !== 'all' && ec.cat !== ecCat) return false;
+        if (ecSev !== 'all' && ec.sev !== ecSev) return false;
+        if (q && !(ec.title + ec.flow + ec.risk + ec.fix).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const list = document.getElementById('edgeCaseList');
+      if (!filtered.length) {
+        list.innerHTML = `<div class="md:col-span-2 text-center py-10 bg-white rounded-2xl border border-slate-200 text-slate-500 text-sm">لا توجد حالات حدية مطابقة لمعايير البحث الحالية.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(ec => {
+        const sevCls = ec.sev === 'حرج'
+          ? 'bg-red-100 text-red-800 border-red-200'
+          : ec.sev === 'متوسط'
+            ? 'bg-amber-100 text-amber-800 border-amber-200'
+            : 'bg-slate-100 text-slate-700 border-slate-200';
+        const covCls = ec.cov === 'متعارضة'
+          ? 'text-red-700'
+          : ec.cov === 'مغطاة جزئياً'
+            ? 'text-amber-700'
+            : 'text-slate-600';
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-adh-dark text-adh-mint text-xs font-bold flex items-center justify-center shrink-0">${ec.id}</span>
+                <h3 class="text-sm font-bold text-adh-dark leading-snug">${ec.title}</h3>
+              </div>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${sevCls}">${ec.sev}</span>
+            </div>
+            <div class="flex flex-wrap gap-2 text-[11px]">
+              <span class="px-2 py-0.5 rounded bg-adh-surface text-slate-700 border border-slate-200">${ec.flow}</span>
+              <span class="px-2 py-0.5 rounded bg-white border border-slate-200 font-semibold ${covCls}">التغطية: ${ec.cov}</span>
+            </div>
+            <div class="text-xs text-slate-700 space-y-1.5 pt-1 border-t border-slate-100">
+              <p><strong class="text-red-800">المخاطر والأثر:</strong> ${ec.risk}</p>
+              <p><strong class="text-adh-teal">الحل المقترح:</strong> ${ec.fix}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('.ec-cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ecCat = btn.dataset.ecCat;
+        document.querySelectorAll('.ec-cat-btn').forEach(b => {
+          const active = b.dataset.ecCat === ecCat;
+          b.className = active
+            ? 'ec-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-adh-teal text-white'
+            : 'ec-cat-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200';
+        });
+        renderEdgeCases();
+      });
+    });
+
+    document.getElementById('ecSeverity').addEventListener('change', e => { ecSev = e.target.value; renderEdgeCases(); });
+    document.getElementById('ecSearch').addEventListener('input', e => { ecQuery = e.target.value; renderEdgeCases(); });
+
+    // ===================== AUDIT =====================
+    function renderAudit() {
+      const criticalCount = EDGE_CASES.filter(e => e.sev === 'حرج').length;
+      document.getElementById('auditSummary').innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 text-center">
+          <div class="text-2xl font-bold text-red-600">${criticalCount}</div>
+          <div class="text-xs text-slate-600 mt-0.5">حالات حدية حرجة</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 text-center">
+          <div class="text-2xl font-bold text-amber-600">2</div>
+          <div class="text-xs text-slate-600 mt-0.5">رحلات أعضاء مفقودة</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 text-center">
+          <div class="text-2xl font-bold text-adh-teal">4</div>
+          <div class="text-xs text-slate-600 mt-0.5">أخطاء معنوية ومطبعية</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 text-center">
+          <div class="text-2xl font-bold text-adh-dark">10</div>
+          <div class="text-xs text-slate-600 mt-0.5">مسارات وسياسات محلّلة</div>
+        </div>
+      `;
+
+      const colorMap = {
+        red: 'border-red-200 bg-red-50/70 text-red-900',
+        amber: 'border-amber-200 bg-amber-50/70 text-amber-900',
+        rose: 'border-rose-200 bg-rose-50/70 text-rose-900',
+        teal: 'border-teal-200 bg-adh-light/60 text-adh-dark'
+      };
+
+      document.getElementById('auditSections').innerHTML = AUDIT_SECTIONS.map(sec => `
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+          <h3 class="text-sm font-bold text-adh-dark pb-2 border-b border-slate-100">${sec.title}</h3>
+          ${sec.items.map(it => `
+            <div class="p-3 rounded-xl border ${colorMap[sec.color]} text-xs leading-relaxed">
+              <div class="font-bold mb-0.5">${it.page}</div>
+              <div>${it.text}</div>
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+    }
+
+    // ===================== INIT =====================
+    populateFlowSelect();
+    pushLog(getFlow().steps[0]);
+    renderSimulator();
+    renderTimeline();
+    renderEdgeCases();
+    renderAudit();
+  </script>
+</body>
+</html>
